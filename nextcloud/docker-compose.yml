@@ -1,0 +1,39 @@
+# Nextcloud — self-hosted Google Drive replacement
+# Sanitized from the live deployment at drive.irrssue.com
+
+services:
+  nextcloud:
+    image: nextcloud:latest
+    container_name: nextcloud
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - nextcloud_data:/var/www/html
+      # Mounts the 2TB external library into Nextcloud so it can be exposed
+      # as External Storage in the admin UI.
+      - /mnt/storage:/mnt/storage
+    environment:
+      - MYSQL_HOST=db
+      - MYSQL_DATABASE=nextcloud
+      - MYSQL_USER=nextcloud
+      - MYSQL_PASSWORD=CHANGE_ME_TO_A_SECURE_PASSWORD
+      - NEXTCLOUD_TRUSTED_DOMAINS=drive.yourdomain.com localhost
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:10.11
+    container_name: nextcloud_db
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=CHANGE_ME_TO_A_SECURE_PASSWORD
+      - MYSQL_DATABASE=nextcloud
+      - MYSQL_USER=nextcloud
+      - MYSQL_PASSWORD=CHANGE_ME_TO_A_SECURE_PASSWORD
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  nextcloud_data:
+  db_data:

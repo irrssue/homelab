@@ -1,0 +1,37 @@
+# Secrets — NEVER commit these
+*.json
+!package.json
+!package-lock.json
+*cert.pem
+*.key
+*.crt
+.env
+!.env.example
+
+# Cloudflared credentials & certs
+cloudflared/*.json
+cloudflared/cert.pem
+cloudflared/config.yml
+
+# Real configs (only sanitized .example versions go in the repo)
+immich/.env
+nextcloud/.env
+jellyfin/.env
+
+# Docker volumes / data dirs
+**/library/
+**/postgres/
+**/data/
+**/config/
+**/cache/
+**/db_data/
+
+# Misc binaries
+*.deb
+
+# OS & editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

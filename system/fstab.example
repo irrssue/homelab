@@ -1,0 +1,15 @@
+# Append this line to /etc/fstab to auto-mount a 2TB exFAT external drive
+# at /mnt/storage on every boot.
+#
+# Find your drive's UUID with:   lsblk -f
+# Then replace YOUR-DRIVE-UUID below.
+#
+# Flags:
+#   uid=1000,gid=1000  — make the mount owned by the first non-root user
+#                        (so containers running as that UID can read it)
+#   nofail             — boot continues even if the drive is unplugged.
+#                        CRITICAL for a headless server: without this, an
+#                        unplugged drive drops you into emergency mode and
+#                        you'll have to plug a monitor in to recover.
+
+UUID=YOUR-DRIVE-UUID /mnt/storage exfat defaults,uid=1000,gid=1000,nofail 0 0

@@ -1,0 +1,43 @@
+# Cloudflare Tunnel config
+# Lives at /etc/cloudflared/config.yml on the homelab server.
+#
+# IMPORTANT: there are TWO config locations. The systemd service reads from
+# /etc/cloudflared/config.yml. The ~/.cloudflared/config.yml file is only
+# used when you run `cloudflared` interactively. Always edit the /etc/ copy
+# for the running service. See docs/06-cloudflare-tunnel.md.
+
+tunnel: YOUR-TUNNEL-ID
+credentials-file: /home/youruser/.cloudflared/YOUR-TUNNEL-ID.json
+
+# Use 127.0.0.1, not "localhost" — cloudflared resolves localhost via the
+# container resolver in some environments, which can fail silently.
+#
+# noTLSVerify: true       — origin services are plain HTTP on loopback, skip cert checks.
+# connectTimeout: 120s    — Immich's first request after a cold start can be slow.
+ingress:
+  - hostname: tv.yourdomain.com
+    service: http://127.0.0.1:8096
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 120s
+
+  - hostname: photos.yourdomain.com
+    service: http://127.0.0.1:2283
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 120s
+
+  - hostname: drive.yourdomain.com
+    service: http://127.0.0.1:8080
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 120s
+
+  # Catch-all — anything else returns 404 instead of leaking the default
+  # cloudflared landing page.
+  - service: http_status:404
+
+# Optional: force HTTP/2 (TCP) instead of the default QUIC (UDP) if your
+# upstream connection is flaky. QUIC is faster on stable links but more
+# sensitive to packet loss / WiFi jitter.
+# protocol: http2

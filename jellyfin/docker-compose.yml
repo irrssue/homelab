@@ -1,0 +1,23 @@
+# Jellyfin — self-hosted Plex/Netflix replacement
+# Sanitized from the live deployment at tv.irrssue.com
+#
+# Bound to 127.0.0.1 only — the only public path in is via Cloudflare Tunnel.
+# Local network clients reach it over Tailscale.
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8096:8096"
+    volumes:
+      - ./config:/config
+      - ./cache:/cache
+      # Read-only mount of the external library — Jellyfin scans and serves,
+      # never writes to the source.
+      - /mnt/storage:/media:ro
+      # Optional: extra music library on the system disk.
+      # - /home/youruser/Music:/music
+    environment:
+      - JELLYFIN_PublishedServerUrl=https://tv.yourdomain.com
